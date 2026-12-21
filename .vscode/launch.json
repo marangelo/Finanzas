@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Instala solo en el usuario principal (0) para no duplicar la app
+      // en el perfil de trabajo / segundo espacio / apps duales.
+      "name": "Mis Tarjetas (usuario principal)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": ["--device-user", "0"]
+    }
+  ]
+}
