@@ -490,38 +490,34 @@ class _RateDialogState extends State<_RateDialog> {
   }
 }
 
-/// Selector de la regla 50/30/20 para un gasto. Tocar de nuevo la opción
-/// elegida la quita (queda sin clasificar).
-class SegmentPicker extends StatelessWidget {
-  const SegmentPicker({super.key, required this.value, required this.onChanged, this.label = 'Regla 50/30/20'});
-  final Segment? value;
-  final ValueChanged<Segment?> onChanged;
-  final String? label;
+/// Selector de categoría. Es opcional: un movimiento se puede guardar sin ella.
+class CategoryField extends StatelessWidget {
+  const CategoryField({super.key, required this.categories, required this.value, required this.onChanged});
+  final List<Category> categories;
+  final int? value;
+  final ValueChanged<int?> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (label != null) ...[Text(label!, style: Theme.of(context).textTheme.labelLarge), const SizedBox(height: 8)],
-        Row(
-          children: [
-            for (final s in Segment.values) ...[
-              if (s != Segment.values.first) const SizedBox(width: 8),
-              Expanded(
-                child: ChoiceChip(
-                  label: SizedBox(
-                    width: double.infinity,
-                    child: Text('${s.singular} ${s.percent}%', textAlign: TextAlign.center),
-                  ),
-                  selected: value == s,
-                  onSelected: (v) => onChanged(v ? s : null),
-                ),
-              ),
-            ],
-          ],
-        ),
+    return DropdownButtonFormField<int?>(
+      initialValue: categories.any((c) => c.id == value) ? value : null,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Categoría (opcional)'),
+      items: [
+        const DropdownMenuItem(value: null, child: Text('Ninguna')),
+        for (final c in categories)
+          DropdownMenuItem(
+            value: c.id,
+            child: Row(
+              children: [
+                CategoryAvatar(category: c, size: 28),
+                const SizedBox(width: 12),
+                Expanded(child: Text(c.name, overflow: TextOverflow.ellipsis)),
+              ],
+            ),
+          ),
       ],
+      onChanged: onChanged,
     );
   }
 }

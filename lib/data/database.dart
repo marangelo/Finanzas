@@ -32,7 +32,8 @@ class AppDatabase {
       await _seedSegments(db);
     }
     if (oldVersion < 4) {
-      // v4: la clasificación 50/30/20 va en cada gasto y recurrente.
+      // v4: la clasificación 50/30/20 iba en cada gasto y recurrente. La app ya no
+      // usa las columnas "segment"; se conservan para no migrar bases existentes.
       await db.execute('ALTER TABLE movements ADD COLUMN segment TEXT');
       await db.execute('ALTER TABLE recurrings ADD COLUMN segment TEXT');
     }

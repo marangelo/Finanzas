@@ -139,21 +139,6 @@ enum CategoryKind {
       CategoryKind.values.firstWhere((k) => k.code == c, orElse: () => CategoryKind.expense);
 }
 
-/// Segmentos de la regla 50/30/20 con que se clasifica cada gasto.
-enum Segment {
-  needs('needs', 'Necesidades', 'Necesidad', 50),
-  wants('wants', 'Deseos', 'Deseo', 30),
-  savings('savings', 'Ahorro', 'Ahorro', 20);
-
-  const Segment(this.code, this.label, this.singular, this.percent);
-  final String code;
-  final String label;
-  final String singular;
-  final int percent;
-
-  static Segment? fromCode(String? c) => Segment.values.where((s) => s.code == c).firstOrNull;
-}
-
 class Category {
   Category({this.id, required this.name, required this.icon, required this.color, required this.kind});
 
@@ -274,7 +259,6 @@ class Movement {
     this.toCurrency,
     this.rate,
     this.recurringId,
-    this.segment,
   });
 
   final int? id;
@@ -291,7 +275,6 @@ class Movement {
   final Currency? toCurrency;
   final double? rate;
   final int? recurringId;
-  final Segment? segment; // 50/30/20, solo gastos
 
   factory Movement.fromMap(Map<String, Object?> m) => Movement(
     id: m['id'] as int,
@@ -308,7 +291,6 @@ class Movement {
     toCurrency: m['to_currency'] == null ? null : Currency.fromCode(m['to_currency'] as String),
     rate: (m['rate'] as num?)?.toDouble(),
     recurringId: m['recurring_id'] as int?,
-    segment: Segment.fromCode(m['segment'] as String?),
   );
 
   Map<String, Object?> toMap() => {
@@ -326,7 +308,6 @@ class Movement {
     'to_currency': toCurrency?.code,
     'rate': rate,
     'recurring_id': recurringId,
-    'segment': type == MovementType.expense ? segment?.code : null,
   };
 }
 
@@ -347,7 +328,6 @@ class Recurring {
     this.endDate,
     this.active = true,
     this.note = '',
-    this.segment,
   });
 
   final int? id;
@@ -366,7 +346,6 @@ class Recurring {
   final DateTime? endDate;
   final bool active;
   final String note;
-  final Segment? segment; // 50/30/20, solo gastos
 
   int get daysLeft => daysUntil(nextDue);
 
@@ -387,7 +366,6 @@ class Recurring {
     endDate: m['end_date'] == null ? null : DateTime.fromMillisecondsSinceEpoch(m['end_date'] as int),
     active: (m['active'] as int) == 1,
     note: (m['note'] as String?) ?? '',
-    segment: Segment.fromCode(m['segment'] as String?),
   );
 
   Map<String, Object?> toMap() => {
@@ -405,7 +383,6 @@ class Recurring {
     'end_date': endDate?.millisecondsSinceEpoch,
     'active': active ? 1 : 0,
     'note': note,
-    'segment': isIncome ? null : segment?.code,
   };
 }
 

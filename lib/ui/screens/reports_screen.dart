@@ -8,6 +8,7 @@ import '../../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/design.dart';
+import '../widgets/spending.dart';
 import 'home_shell.dart';
 import 'movement_form_screen.dart';
 
@@ -122,6 +123,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 const EmptyState(icon: Icons.search_off, text: 'No hay movimientos con estos filtros.')
               else ...[
                 _Totals(movements: list),
+                if (list.any((m) => m.type == MovementType.expense))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: SpendingBySource(title: 'Gastos por cuenta y tarjeta', movements: list),
+                  ),
                 _CategoryBreakdown(movements: list),
                 SectionTitle('Detalle (${list.length})'),
                 GroupCard(
@@ -312,6 +318,8 @@ class _Totals extends StatelessWidget {
   }
 }
 
+/// Solo muestra los gastos que tienen categoría (es opcional). El porcentaje
+/// es sobre el gasto total, incluidos los que no la tienen.
 class _CategoryBreakdown extends StatelessWidget {
   const _CategoryBreakdown({required this.movements});
   final List<Movement> movements;
@@ -326,21 +334,22 @@ class _CategoryBreakdown extends StatelessWidget {
         if (m.type != MovementType.expense || m.currency != currency) continue;
         sums[m.categoryId] = (sums[m.categoryId] ?? 0) + m.amount;
       }
-      if (sums.isEmpty) continue;
       final total = sums.values.fold(0, (a, b) => a + b);
+      sums.removeWhere((id, _) => state.category(id) == null);
+      if (sums.isEmpty) continue;
       final entries = sums.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
       widgets.add(SectionTitle('Gastos por categoría (${currency.symbol})'));
       final rows = <Widget>[];
       for (final e in entries) {
-        final cat = state.category(e.key);
+        final cat = state.category(e.key)!;
         final pct = total == 0 ? 0.0 : e.value / total;
-        final color = cat != null ? Color(cat.color) : Theme.of(context).colorScheme.outline;
+        final color = Color(cat.color);
         rows.add(
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Row(
               children: [
-                CategoryAvatar(category: cat, fallback: Icons.help_outline, size: 32),
+                CategoryAvatar(category: cat, size: 32),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -348,7 +357,7 @@ class _CategoryBreakdown extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: Text(cat?.name ?? 'Sin categoría', overflow: TextOverflow.ellipsis)),
+                          Expanded(child: Text(cat.name, overflow: TextOverflow.ellipsis)),
                           Text(formatMoney(e.value, currency), style: const TextStyle(fontWeight: FontWeight.w600)),
                         ],
                       ),

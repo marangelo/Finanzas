@@ -465,7 +465,6 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
   late DateTime _nextDue;
   DateTime? _endDate;
   CategoryKind _kind = CategoryKind.expense;
-  Segment? _segment;
   bool _useCard = false;
   int? _accountId;
   int? _cardId;
@@ -491,7 +490,6 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
     _accountId = r?.accountId ?? state.accounts.firstOrNull?.id;
     _cardId = r?.cardId ?? state.cards.firstOrNull?.id;
     _categoryId = r?.categoryId;
-    _segment = r?.segment;
     _cardCurrency = r?.currency ?? Currency.nio;
     _active = r?.active ?? true;
   }
@@ -539,7 +537,6 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
       endDate: _endDate,
       active: _active,
       note: _note.text.trim(),
-      segment: _isIncome ? null : _segment,
     );
     final ok = await runSafe(context, () => context.read<AppState>().saveRecurring(r));
     if (ok && mounted) Navigator.pop(context);
@@ -643,29 +640,13 @@ class _RecurringFormScreenState extends State<RecurringFormScreen> {
             gap,
             AmountField(controller: _amount, currency: _currency, label: 'Monto estimado'),
             gap,
-            DropdownButtonFormField<int>(
+            CategoryField(
               key: ValueKey('cat-$_kind'),
-              initialValue: categories.any((c) => c.id == _categoryId) ? _categoryId : null,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Categoría'),
-              items: [
-                for (final c in categories)
-                  DropdownMenuItem(
-                    value: c.id,
-                    child: Row(
-                      children: [
-                        CategoryAvatar(category: c, size: 28),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(c.name, overflow: TextOverflow.ellipsis)),
-                      ],
-                    ),
-                  ),
-              ],
-              validator: (v) => v == null ? 'Selecciona una categoría' : null,
+              categories: categories,
+              value: _categoryId,
               onChanged: (v) => setState(() => _categoryId = v),
             ),
             gap,
-            if (!_isIncome) ...[SegmentPicker(value: _segment, onChanged: (s) => setState(() => _segment = s)), gap],
             const FieldLabel('Se repite'),
             Wrap(
               spacing: 8,

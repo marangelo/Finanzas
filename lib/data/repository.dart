@@ -86,14 +86,6 @@ class Repository {
     await db.delete('cards', where: 'id = ?', whereArgs: [id]);
   }
 
-  /// Cambia solo la clasificación 50/30/20 de un gasto (no afecta saldos).
-  Future<void> setMovementSegment(int id, Segment? s) =>
-      db.update('movements', {'segment': s?.code}, where: 'id = ?', whereArgs: [id]);
-
-  /// Cambia solo la clasificación 50/30/20 de un recurrente.
-  Future<void> setRecurringSegment(int id, Segment? s) =>
-      db.update('recurrings', {'segment': s?.code}, where: 'id = ?', whereArgs: [id]);
-
   // ---------------------------------------------------------------- Presupuestos
   Future<List<Budget>> budgets() async =>
       (await db.query('budgets', orderBy: 'name COLLATE NOCASE')).map(Budget.fromMap).toList();

@@ -115,13 +115,7 @@ class AppState extends ChangeNotifier {
     await _reload();
   }
 
-  /// Clasifica un gasto ya registrado en Necesidad / Deseo / Ahorro.
-  Future<void> setMovementSegment(Movement m, Segment? s) async {
-    await repo.setMovementSegment(m.id!, s);
-    await _reload();
-  }
-
-  // -------------------------------------------------------------- Presupuestos y 50/30/20
+  // -------------------------------------------------------------- Presupuestos
   /// Monto de un movimiento expresado en [target]. Los gastos con tarjeta usan
   /// el tipo de cambio de esa tarjeta; el resto, el tipo de cambio general.
   int amountIn(Movement m, Currency target) {
@@ -145,74 +139,6 @@ class AppState extends ChangeNotifier {
               .fold(0, (sum, m) => sum + amountIn(m, b.currency));
         }(),
     };
-  }
-
-  Future<void> setRecurringSegment(Recurring r, Segment? s) async {
-    await repo.setRecurringSegment(r.id!, s);
-    await _reload();
-  }
-
-  /// Monto mensual equivalente de un recurrente, en C$.
-  int monthlyNio(Recurring r) =>
-      (convertCents(r.amount, r.currency, Currency.nio, card(r.cardId)?.rate ?? settings.defaultRate) *
-              r.frequency.perMonth)
-          .round();
-
-  /// Plan mensual 50/30/20 en C$: la base es tu ingreso recurrente (salario)
-  /// llevado a mensual; cuentan los recurrentes de gasto clasificados (en su
-  /// equivalente mensual) y los demás gastos clasificados de este mes.
-  Future<RuleSummary> ruleSummary() async {
-    final now = DateTime.now();
-    final list = await movements(
-      from: startOfMonth(now),
-      to: endOfMonth(now),
-      types: {MovementType.expense, MovementType.income},
-    );
-    final active = recurrings.where((r) => r.active).toList();
-
-    var income = active.where((r) => r.isIncome).fold(0, (sum, r) => sum + monthlyNio(r));
-    final fromRecurring = income > 0;
-    if (!fromRecurring) {
-      income = list.where((m) => m.type == MovementType.income).fold(0, (sum, m) => sum + amountIn(m, Currency.nio));
-    }
-
-    final bySegment = {for (final s in Segment.values) s: 0};
-    final recurringItems = {for (final s in Segment.values) s: <(Recurring, int)>[]};
-    final pendingRecurrings = <Recurring>[];
-    for (final r in active.where((r) => !r.isIncome)) {
-      final seg = r.segment;
-      if (seg == null) {
-        pendingRecurrings.add(r);
-      } else {
-        final v = monthlyNio(r);
-        bySegment[seg] = bySegment[seg]! + v;
-        recurringItems[seg]!.add((r, v));
-      }
-    }
-
-    // Gastos sueltos de este mes (los que vienen de un recurrente ya se
-    // contaron arriba, así que no se suman dos veces).
-    final pending = <Movement>[];
-    final byCategory = <(Segment, int?), int>{};
-    for (final m in list.where((m) => m.type == MovementType.expense && m.recurringId == null)) {
-      final seg = m.segment;
-      if (seg == null) {
-        pending.add(m);
-        continue;
-      }
-      final v = amountIn(m, Currency.nio);
-      bySegment[seg] = bySegment[seg]! + v;
-      byCategory[(seg, m.categoryId)] = (byCategory[(seg, m.categoryId)] ?? 0) + v;
-    }
-    return RuleSummary(
-      income: income,
-      incomeFromRecurring: fromRecurring,
-      bySegment: bySegment,
-      recurringItems: recurringItems,
-      byCategory: byCategory,
-      pending: pending,
-      pendingRecurrings: pendingRecurrings,
-    );
   }
 
   Future<void> saveRecurring(Recurring r) async {
@@ -258,28 +184,4 @@ class AppState extends ChangeNotifier {
     Set<MovementType>? types,
     int? limit,
   }) => repo.movements(from: from, to: to, accountId: accountId, cardId: cardId, types: types, limit: limit);
-}
-
-class RuleSummary {
-  RuleSummary({
-    required this.income,
-    required this.incomeFromRecurring,
-    required this.bySegment,
-    required this.recurringItems,
-    required this.byCategory,
-    required this.pending,
-    required this.pendingRecurrings,
-  });
-
-  final int income; // ingreso mensual en C$
-  final bool incomeFromRecurring; // true: sale de los recurrentes de ingreso
-  final Map<Segment, int> bySegment; // total mensual por segmento en C$
-  final Map<Segment, List<(Recurring, int)>> recurringItems; // recurrente y su monto mensual en C$
-  final Map<(Segment, int?), int> byCategory; // gastos sueltos de este mes
-  final List<Movement> pending; // gastos sueltos de este mes sin clasificar
-  final List<Recurring> pendingRecurrings; // recurrentes de gasto sin clasificar
-
-  int get pendingCount => pending.length + pendingRecurrings.length;
-
-  int target(Segment s) => (income * s.percent / 100).round();
 }

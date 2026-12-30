@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/dates.dart';
 import '../../core/money.dart';
 import '../../models/models.dart';
 import '../../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/design.dart';
+import '../widgets/spending.dart';
 import 'accounts_screen.dart';
 import 'cards_screen.dart';
 import 'categories_screen.dart';
@@ -14,7 +16,6 @@ import 'home_shell.dart';
 import 'movement_form_screen.dart';
 import 'budgets_screen.dart';
 import 'recurring_screen.dart';
-import 'rule_screen.dart';
 import 'settings_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -29,6 +30,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   Future<List<Movement>>? _recent;
   late Future<Map<int, int>> _budgetSpent;
+  late Future<List<Movement>> _monthExpenses;
   int _revision = -1;
 
   String get _greeting {
@@ -83,6 +85,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _revision = state.revision;
       _recent = state.movements(limit: 8);
       _budgetSpent = state.budgetSpending();
+      final now = DateTime.now();
+      _monthExpenses = state.movements(from: startOfMonth(now), to: endOfMonth(now), types: {MovementType.expense});
     }
     final upcoming = state.activeRecurrings.take(5).toList();
     final text = Theme.of(context).textTheme;
@@ -196,6 +200,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
 
+          // ---------------------------------------------------------- Gastos del mes
+          if (state.accounts.isNotEmpty || state.cards.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+              child: FutureBuilder<List<Movement>>(
+                future: _monthExpenses,
+                builder: (context, snap) => SpendingBySource(
+                  title: 'Gastos del mes',
+                  movements: snap.data ?? const [],
+                  onAccount: (id) => _push(AccountDetailScreen(accountId: id)),
+                  onCard: (id) => _push(CardDetailScreen(cardId: id)),
+                ),
+              ),
+            ),
+
           // ---------------------------------------------------------- Accesos
           const SizedBox(height: 18),
           SizedBox(
@@ -214,7 +233,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   label: 'Presupuestos',
                   onTap: () => _push(const BudgetsScreen()),
                 ),
-                _ShortcutChip(icon: Icons.pie_chart_outline, label: '50/30/20', onTap: () => _push(const RuleScreen())),
                 _ShortcutChip(icon: Icons.bar_chart_rounded, label: 'Reportes', onTap: () => widget.onNavigate(3)),
                 _ShortcutChip(
                   icon: Icons.swap_horiz_rounded,

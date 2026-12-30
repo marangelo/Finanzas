@@ -120,7 +120,6 @@ class _MovementFormScreenState extends State<MovementFormScreen> {
   int? _cardId;
   int? _toAccountId;
   int? _categoryId;
-  Segment? _segment;
   Currency _cardCurrency = Currency.nio; // moneda del gasto con tarjeta / saldo a pagar
   DateTime _date = DateTime.now();
   bool _saving = false;
@@ -139,7 +138,6 @@ class _MovementFormScreenState extends State<MovementFormScreen> {
       _cardId = e.cardId;
       _toAccountId = e.toAccountId;
       _categoryId = e.categoryId;
-      _segment = e.segment;
       _date = e.date;
       _amount.text = centsToInput(e.amount);
       _description.text = e.description;
@@ -159,7 +157,6 @@ class _MovementFormScreenState extends State<MovementFormScreen> {
       _useCard = !r.isIncome && r.cardId != null;
       _cardCurrency = r.currency;
       _categoryId = r.categoryId;
-      _segment = r.segment;
       _amount.text = centsToInput(r.amount);
       _description.text = r.name;
     } else {
@@ -293,7 +290,6 @@ class _MovementFormScreenState extends State<MovementFormScreen> {
       toCurrency: toCurrency,
       rate: rate,
       recurringId: widget.recurring?.id ?? widget.existing?.recurringId,
-      segment: _type == MovementType.expense ? _segment : null,
     );
 
     if (!mounted) return;
@@ -423,10 +419,6 @@ class _MovementFormScreenState extends State<MovementFormScreen> {
             ],
             gap,
             if (_type == MovementType.expense || _type == MovementType.income) ...[_categoryField(state), gap],
-            if (_type == MovementType.expense) ...[
-              SegmentPicker(value: _segment, onChanged: (s) => setState(() => _segment = s)),
-              gap,
-            ],
             DateTimeField(value: _date, onChanged: (d) => setState(() => _date = d)),
             gap,
             TextFormField(
@@ -599,26 +591,10 @@ class _MovementFormScreenState extends State<MovementFormScreen> {
 
   Widget _categoryField(AppState state) {
     final kind = _type == MovementType.income ? CategoryKind.income : CategoryKind.expense;
-    final options = state.categoriesOf(kind);
-    return DropdownButtonFormField<int>(
+    return CategoryField(
       key: ValueKey('cat-$kind'),
-      initialValue: options.any((c) => c.id == _categoryId) ? _categoryId : null,
-      isExpanded: true,
-      decoration: const InputDecoration(labelText: 'Categoría'),
-      items: [
-        for (final c in options)
-          DropdownMenuItem(
-            value: c.id,
-            child: Row(
-              children: [
-                CategoryAvatar(category: c, size: 28),
-                const SizedBox(width: 12),
-                Expanded(child: Text(c.name, overflow: TextOverflow.ellipsis)),
-              ],
-            ),
-          ),
-      ],
-      validator: (v) => v == null ? 'Selecciona una categoría' : null,
+      categories: state.categoriesOf(kind),
+      value: _categoryId,
       onChanged: (v) => setState(() => _categoryId = v),
     );
   }
