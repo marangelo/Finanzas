@@ -32,7 +32,7 @@ class CardsScreen extends StatelessWidget {
             actions: [
               IconButton.filled(
                 tooltip: 'Nueva tarjeta',
-                style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary),
                 icon: const Icon(Icons.add),
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CardFormScreen())),
               ),
@@ -47,10 +47,14 @@ class CardsScreen extends StatelessWidget {
             for (final c in state.cards)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: CreditCardWidget(
-                  card: c,
-                  onTap: () =>
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => CardDetailScreen(cardId: c.id!))),
+                // La tarjeta viaja de la lista a su detalle.
+                child: Hero(
+                  tag: 'card-${c.id}',
+                  child: CreditCardWidget(
+                    card: c,
+                    onTap: () =>
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => CardDetailScreen(cardId: c.id!))),
+                  ),
                 ),
               ),
         ],
@@ -67,7 +71,7 @@ class CreditCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = Color(card.color);
-    final dark = Color.lerp(base, Colors.black, 0.35)!;
+    final dark = Color.lerp(base, Colors.black, 0.22)!;
     const white = Colors.white;
     final dim = white.withValues(alpha: 0.75);
     final usageColor = card.usage >= 0.9 ? kRed : (card.usage >= 0.7 ? kYellow : white);
@@ -203,7 +207,10 @@ class CardDetailScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CreditCardWidget(card: card),
+              Hero(
+                tag: 'card-$cardId',
+                child: CreditCardWidget(card: card),
+              ),
               const SizedBox(height: 4),
               const Padding(padding: EdgeInsets.fromLTRB(4, 20, 0, 10), child: FieldLabel('Pagar tarjeta')),
               Row(
@@ -303,13 +310,13 @@ class _PayButton extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 9),
             decoration: BoxDecoration(
-              color: debt > 0 ? AppColors.primary : AppColors.mint,
+              color: debt > 0 ? AppColors.primary : AppColors.tint,
               borderRadius: BorderRadius.circular(100),
             ),
             child: Text(
               'Pagar ${currency.symbol}',
               textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.w700, color: debt > 0 ? Colors.white : AppColors.primary),
+              style: TextStyle(fontWeight: FontWeight.w700, color: debt > 0 ? AppColors.onPrimary : AppColors.primary),
             ),
           ),
         ],
@@ -327,7 +334,7 @@ class _InfoIcon extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: AppColors.tint, borderRadius: BorderRadius.circular(12)),
       child: Icon(icon, color: AppColors.primary, size: 20),
     );
   }
@@ -370,7 +377,7 @@ class _CardFormScreenState extends State<CardFormScreen> {
     _balUsd = TextEditingController(text: centsToInput(c?.balanceUsd ?? 0));
     _cutDay = c?.cutDay ?? 15;
     _dueDay = c?.dueDay ?? 5;
-    _color = c?.color ?? 0xFF0B3D2E;
+    _color = c?.color ?? 0xFF1F2933;
   }
 
   @override

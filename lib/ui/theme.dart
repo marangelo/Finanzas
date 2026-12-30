@@ -1,25 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Paleta inspirada en los diseños de referencia: fondo claro, tarjetas
-/// blancas, verde profundo como color principal y lima como acento.
+/// Paleta neutra: tinta sobre blanco (o al revés en modo oscuro). El color lo
+/// ponen las tarjetas, cuentas y categorías del usuario; fuera de eso solo hay
+/// azul para lo que entra o va al día, y rojo para deudas y atrasos.
 class AppColors {
   /// Modo activo. Lo fija la raíz de la app antes de construir el tema.
   static bool dark = false;
   static Color _c(int light, int night) => Color(dark ? night : light);
 
-  static Color get primary => _c(0xFF12855B, 0xFF2BA673);
-  static Color get primaryDark => _c(0xFF0B6A47, 0xFF8FD9B3);
-  static Color get mint => _c(0xFFE3F3EA, 0xFF173A2B);
-  static Color get mintStrong => _c(0xFFCDEBDB, 0xFF1F4A37);
-  static const lime = Color(0xFFA6CE39);
-  static Color get background => _c(0xFFF5F8F6, 0xFF0D1210);
-  static Color get surface => _c(0xFFFFFFFF, 0xFF161D1A);
-  static Color get surfaceAlt => _c(0xFFEFF3F1, 0xFF1E2622);
-  static Color get border => _c(0xFFE6ECE8, 0xFF28322D);
-  static Color get text => _c(0xFF111714, 0xFFEAF0ED);
-  static Color get textMuted => _c(0xFF6B7570, 0xFF9AA7A1);
-  static Color get danger => _c(0xFFD93838, 0xFFF26B6B);
+  static Color get primary => _c(0xFF18181B, 0xFFF4F4F5);
+  static Color get onPrimary => _c(0xFFFFFFFF, 0xFF18181B);
+
+  /// Fondo suave para íconos y elementos elegidos.
+  static Color get tint => _c(0xFFEBEBEE, 0xFF2C2C31);
+  static Color get background => _c(0xFFF5F5F6, 0xFF0C0C0E);
+  static Color get surface => _c(0xFFFFFFFF, 0xFF18181B);
+  static Color get surfaceAlt => _c(0xFFECECEE, 0xFF27272B);
+  static Color get border => _c(0xFFE3E3E6, 0xFF2E2E33);
+  static Color get text => _c(0xFF131316, 0xFFF4F4F5);
+  static Color get textMuted => _c(0xFF66666E, 0xFFA3A3AB);
+  static Color get income => _c(0xFF1F57D6, 0xFF84AAFF);
+  static Color get danger => _c(0xFFD12F2F, 0xFFFF7A75);
+
+  /// Color elegido por el usuario usado como ícono o barra sobre una
+  /// superficie: en modo oscuro aclara los tonos que no se verían.
+  static Color onSurface(Color c) =>
+      dark && c.computeLuminance() < 0.12 ? Color.lerp(c, const Color(0xFFFFFFFF), 0.45)! : c;
 }
 
 const String kFont = 'Jakarta';
@@ -30,12 +37,14 @@ ThemeData buildTheme() {
       ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         brightness: dark ? Brightness.dark : Brightness.light,
+        dynamicSchemeVariant: DynamicSchemeVariant.monochrome,
       ).copyWith(
         primary: AppColors.primary,
-        onPrimary: Colors.white,
-        primaryContainer: AppColors.mint,
-        onPrimaryContainer: AppColors.primaryDark,
-        secondary: AppColors.lime,
+        onPrimary: AppColors.onPrimary,
+        primaryContainer: AppColors.tint,
+        onPrimaryContainer: AppColors.primary,
+        secondary: AppColors.primary,
+        onSecondary: AppColors.onPrimary,
         surface: AppColors.surface,
         onSurface: AppColors.text,
         onSurfaceVariant: AppColors.textMuted,
@@ -44,7 +53,7 @@ ThemeData buildTheme() {
         surfaceContainer: AppColors.background,
         surfaceContainerHigh: AppColors.surfaceAlt,
         surfaceContainerHighest: AppColors.surfaceAlt,
-        outline: dark ? const Color(0xFF5E6B65) : const Color(0xFF9AA5A0),
+        outline: dark ? const Color(0xFF62626A) : const Color(0xFF9C9CA4),
         outlineVariant: AppColors.border,
         error: AppColors.danger,
       );
@@ -56,6 +65,10 @@ ThemeData buildTheme() {
   return base.copyWith(
     brightness: dark ? Brightness.dark : Brightness.light,
     scaffoldBackgroundColor: AppColors.background,
+    // Transición nativa de Android, con vista previa al deslizar para volver.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {TargetPlatform.android: PredictiveBackPageTransitionsBuilder()},
+    ),
     textTheme: text.copyWith(
       headlineLarge: text.headlineLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
       headlineMedium: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
@@ -149,7 +162,7 @@ ThemeData buildTheme() {
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
+      foregroundColor: AppColors.onPrimary,
       elevation: 4,
       shape: StadiumBorder(),
     ),
@@ -163,7 +176,7 @@ ThemeData buildTheme() {
       labelStyle: TextStyle(
         fontFamily: kFont,
         fontWeight: FontWeight.w600,
-        color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.white : AppColors.text),
+        color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.onPrimary : AppColors.text),
       ),
     ),
     listTileTheme: ListTileThemeData(
@@ -175,7 +188,9 @@ ThemeData buildTheme() {
       trackColor: WidgetStateColor.resolveWith(
         (s) => s.contains(WidgetState.selected) ? AppColors.primary : AppColors.surfaceAlt,
       ),
-      thumbColor: const WidgetStatePropertyAll(Colors.white),
+      thumbColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? AppColors.onPrimary : AppColors.textMuted,
+      ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     bottomSheetTheme: BottomSheetThemeData(
@@ -200,7 +215,7 @@ ThemeData buildTheme() {
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       headerBackgroundColor: AppColors.primary,
-      headerForegroundColor: Colors.white,
+      headerForegroundColor: AppColors.onPrimary,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
     ),
     timePickerTheme: TimePickerThemeData(
@@ -224,11 +239,12 @@ List<BoxShadow> get kSoftShadow => [
   ),
 ];
 
-/// Colores del semáforo.
-const Color kGreen = Color(0xFF1E9E5A);
+/// Colores del semáforo: al día, por vencer y vencido.
+const Color kOk = Color(0xFF3D7BF0);
 const Color kYellow = Color(0xFFE5A100);
 const Color kRed = Color(0xFFE04848);
 
 /// Colores para montos.
-Color expenseColor(BuildContext c) => AppColors.danger;
-Color incomeColor(BuildContext c) => AppColors.primary;
+/// El gasto es lo habitual y va en el color del texto; destaca lo que entra.
+Color expenseColor(BuildContext c) => AppColors.text;
+Color incomeColor(BuildContext c) => AppColors.income;

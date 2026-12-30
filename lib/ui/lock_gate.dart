@@ -109,7 +109,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [kMintGradient.colors.first, AppColors.background],
+            colors: [kTintGradient.colors.first, AppColors.background],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),

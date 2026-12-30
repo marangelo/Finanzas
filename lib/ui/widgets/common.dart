@@ -20,7 +20,7 @@ class Semaphore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (lightFor(days, warnDays)) {
-      Light.green => kGreen,
+      Light.green => kOk,
       Light.yellow => kYellow,
       Light.red => kRed,
     };
@@ -72,10 +72,11 @@ class CategoryAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = category != null ? Color(category!.color) : (color ?? AppColors.primary);
+    final own = category != null ? Color(category!.color) : color;
+    final c = own == null ? AppColors.primary : (filled ? own : AppColors.onSurface(own));
     final icon = Icon(
       category != null ? categoryIcon(category!.icon) : fallback,
-      color: filled ? Colors.white : c,
+      color: filled ? (own == null ? AppColors.onPrimary : Colors.white) : c,
       size: size * 0.5,
     );
     final avatar = Container(
@@ -164,7 +165,7 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 72,
             height: 72,
-            decoration: BoxDecoration(color: AppColors.mint, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: AppColors.tint, shape: BoxShape.circle),
             child: Icon(icon, size: 34, color: AppColors.primary),
           ),
           const SizedBox(height: 14),

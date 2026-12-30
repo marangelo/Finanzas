@@ -141,7 +141,7 @@ class _SettingIcon extends StatelessWidget {
     return Container(
       width: 40,
       height: 40,
-      decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: AppColors.tint, borderRadius: BorderRadius.circular(12)),
       child: Icon(icon, color: AppColors.primary, size: 20),
     );
   }

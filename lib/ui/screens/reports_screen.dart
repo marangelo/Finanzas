@@ -190,7 +190,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: AppColors.tint, borderRadius: BorderRadius.circular(12)),
                   child: Icon(Icons.calendar_month, color: AppColors.primary, size: 20),
                 ),
                 const SizedBox(width: 12),

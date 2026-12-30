@@ -11,7 +11,7 @@ import '../widgets/common.dart';
 import '../widgets/design.dart';
 
 /// Color según qué tan cerca del límite va el gasto.
-Color budgetColor(double ratio) => ratio >= 1 ? kRed : (ratio >= 0.8 ? kYellow : kGreen);
+Color budgetColor(double ratio) => ratio >= 1 ? kRed : (ratio >= 0.8 ? kYellow : kOk);
 
 /// Barra de progreso redondeada.
 class ProgressBar extends StatelessWidget {
@@ -59,7 +59,7 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         actions: [
           IconButton.filled(
             tooltip: 'Nuevo presupuesto',
-            style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+            style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary),
             icon: const Icon(Icons.add),
             onPressed: () => _open(context),
           ),
@@ -168,7 +168,7 @@ class BudgetCard extends StatelessWidget {
               ),
               Text(
                 left >= 0 ? 'Quedan ${formatMoney(left, b.currency)}' : 'Excedido ${formatMoney(-left, b.currency)}',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: left >= 0 ? kGreen : kRed),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: left >= 0 ? kOk : kRed),
               ),
             ],
           ),
@@ -236,7 +236,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
       period: _period,
       categoryIds: _cats.toList(),
       icon: first?.icon ?? 'other',
-      color: first?.color ?? AppColors.primary.toARGB32(),
+      color: first?.color ?? 0xFF546E7A,
     );
     final ok = await runSafe(context, () => state.saveBudget(budget));
     if (ok && mounted) Navigator.pop(context);
@@ -303,7 +303,7 @@ class _BudgetFormScreenState extends State<BudgetFormScreen> {
                   avatar: Icon(
                     categoryIcon(c.icon),
                     size: 18,
-                    color: _cats.contains(c.id) ? Colors.white : Color(c.color),
+                    color: _cats.contains(c.id) ? AppColors.onPrimary : AppColors.onSurface(Color(c.color)),
                   ),
                   label: Text(c.name),
                   selected: _cats.contains(c.id),

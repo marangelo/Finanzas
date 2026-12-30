@@ -29,7 +29,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         actions: [
           IconButton.filled(
             tooltip: 'Nueva categoría',
-            style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+            style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary),
             icon: const Icon(Icons.add),
             onPressed: () => showCategoryEditor(context, kind: _kind),
           ),

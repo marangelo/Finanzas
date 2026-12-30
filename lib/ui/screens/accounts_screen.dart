@@ -36,7 +36,7 @@ class AccountsScreen extends StatelessWidget {
               ),
               IconButton.filled(
                 tooltip: 'Nueva cuenta',
-                style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                style: IconButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary),
                 icon: const Icon(Icons.add),
                 onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AccountFormScreen())),
               ),
@@ -105,7 +105,7 @@ class _AccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Color(account.color);
+    final color = AppColors.onSurface(Color(account.color));
     return SoftCard(
       padding: const EdgeInsets.all(14),
       onTap: () =>
@@ -178,7 +178,7 @@ class AccountDetailScreen extends StatelessWidget {
           child: Column(
             children: [
               SoftCard(
-                gradient: kMintGradient,
+                gradient: kTintGradient,
                 border: false,
                 radius: 26,
                 padding: const EdgeInsets.all(22),
@@ -310,7 +310,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     _bank = TextEditingController(text: a?.bank ?? '');
     _balance = TextEditingController(text: a == null ? '' : centsToInput(a.balance));
     _currency = a?.currency ?? Currency.nio;
-    _color = a?.color ?? 0xFF12855B;
+    _color = a?.color ?? 0xFF1E88E5;
   }
 
   @override

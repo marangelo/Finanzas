@@ -6,7 +6,7 @@ import '../core/money.dart';
 /// Abre la base de datos local (SQLite) y crea las tablas la primera vez.
 class AppDatabase {
   static const _name = 'tarjetas.db';
-  static const _version = 4;
+  static const _version = 5;
 
   static Future<Database> open() async {
     final dir = await getDatabasesPath();
@@ -37,6 +37,21 @@ class AppDatabase {
       await db.execute('ALTER TABLE movements ADD COLUMN segment TEXT');
       await db.execute('ALTER TABLE recurrings ADD COLUMN segment TEXT');
     }
+    if (oldVersion < 5) {
+      // v5: la app deja el verde; se cambian los colores que ponía por defecto.
+      const replaced = {
+        0xFF12855B: 0xFF1E88E5,
+        0xFF0B3D2E: 0xFF1F2933,
+        0xFF00897B: 0xFF0277BD,
+        0xFF43A047: 0xFF3949AB,
+        0xFF7CB342: 0xFF8C2F39,
+      };
+      for (final table in ['accounts', 'cards', 'categories', 'budgets']) {
+        for (final e in replaced.entries) {
+          await db.update(table, {'color': e.value}, where: 'color = ?', whereArgs: [e.key]);
+        }
+      }
+    }
   }
 
   static Future<void> _createBudgets(Database db) => db.execute('''
@@ -59,7 +74,7 @@ class AppDatabase {
       await db.insert('categories', {
         'name': 'Ahorro',
         'icon': 'savings',
-        'color': 0xFF12855B,
+        'color': 0xFF1E88E5,
         'kind': 'expense',
         'segment': 'savings',
       });
@@ -150,7 +165,7 @@ class AppDatabase {
     // Categorías iniciales (se pueden editar).
     const expense = [
       ['Alimentación', 'restaurant', 0xFFF4511E],
-      ['Supermercado', 'cart', 0xFF43A047],
+      ['Supermercado', 'cart', 0xFF3949AB],
       ['Transporte', 'car', 0xFF1E88E5],
       ['Combustible', 'gas', 0xFF6D4C41],
       ['Luz y agua', 'bolt', 0xFFFFB300],
@@ -158,14 +173,14 @@ class AppDatabase {
       ['Salud', 'health', 0xFFE53935],
       ['Educación', 'school', 0xFF8E24AA],
       ['Entretenimiento', 'movie', 0xFFD81B60],
-      ['Ropa', 'clothes', 0xFF00897B],
-      ['Hogar', 'home', 0xFF7CB342],
+      ['Ropa', 'clothes', 0xFF0277BD],
+      ['Hogar', 'home', 0xFF8C2F39],
       ['Suscripciones', 'subscriptions', 0xFF546E7A],
       ['Otros gastos', 'other', 0xFF546E7A],
     ];
     const income = [
-      ['Salario', 'salary', 0xFF43A047],
-      ['Otros ingresos', 'money', 0xFF00897B],
+      ['Salario', 'salary', 0xFF1E88E5],
+      ['Otros ingresos', 'money', 0xFF0277BD],
     ];
     for (final c in expense) {
       b.insert('categories', {'name': c[0], 'icon': c[1], 'color': c[2], 'kind': 'expense'});

@@ -38,10 +38,8 @@ const Map<String, IconData> kCategoryIcons = {
 IconData categoryIcon(String key) => kCategoryIcons[key] ?? Icons.category;
 
 const List<int> kPalette = [
-  0xFF12855B, // verde principal
-  0xFF0B3D2E, // verde oscuro
   0xFF1F2933, // grafito
-  0xFF00897B, // teal
+  0xFF0277BD, // azul mar
   0xFF1E88E5, // azul
   0xFF3949AB, // índigo
   0xFF8E24AA, // morado
@@ -49,8 +47,7 @@ const List<int> kPalette = [
   0xFFE53935, // rojo
   0xFFF4511E, // naranja
   0xFFFFB300, // ámbar
-  0xFF7CB342, // verde claro
-  0xFF43A047, // verde
+  0xFF8C2F39, // vino
   0xFF6D4C41, // café
   0xFF546E7A, // gris azulado
 ];

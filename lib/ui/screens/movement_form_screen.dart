@@ -23,7 +23,7 @@ Future<void> showNewMovementSheet(BuildContext context, {int? accountId, int? ca
         Container(
           width: 44,
           height: 44,
-          decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(14)),
+          decoration: BoxDecoration(color: AppColors.tint, borderRadius: BorderRadius.circular(14)),
           child: Icon(icon, color: AppColors.primary),
         ),
         const SizedBox(height: 12),
@@ -352,7 +352,7 @@ class _MovementFormScreenState extends State<MovementFormScreen> {
           children: [
             if (widget.recurring != null) ...[
               SoftCard(
-                gradient: kMintGradient,
+                gradient: kTintGradient,
                 border: false,
                 child: Row(
                   children: [

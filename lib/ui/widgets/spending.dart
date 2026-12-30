@@ -41,7 +41,7 @@ class SpendingBySource extends StatelessWidget {
           (
             spent: e.value,
             name: c.displayName,
-            color: Color(c.color),
+            color: AppColors.onSurface(Color(c.color)),
             icon: Icons.credit_card_rounded,
             onTap: onCard == null ? null : () => onCard!(e.key),
           ),
@@ -50,7 +50,7 @@ class SpendingBySource extends StatelessWidget {
           (
             spent: e.value,
             name: a.name,
-            color: Color(a.color),
+            color: AppColors.onSurface(Color(a.color)),
             icon: Icons.account_balance_wallet_rounded,
             onTap: onAccount == null ? null : () => onAccount!(e.key),
           ),

@@ -12,7 +12,7 @@ import 'movement_form_screen.dart';
 
 /// Color del semáforo para un recurrente activo.
 Color recurringColor(Recurring r, int warnDays) => switch (lightFor(r.daysLeft, warnDays)) {
-  Light.green => kGreen,
+  Light.green => kOk,
   Light.yellow => kYellow,
   Light.red => kRed,
 };
@@ -118,7 +118,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: _filter == f ? Colors.white : AppColors.text,
+                                color: _filter == f ? AppColors.onPrimary : AppColors.text,
                               ),
                             ),
                           ),
@@ -147,7 +147,7 @@ class _SignedAmount extends StatelessWidget {
       style: TextStyle(
         fontWeight: FontWeight.w800,
         fontSize: size,
-        color: r.isIncome ? AppColors.primary : AppColors.danger,
+        color: r.isIncome ? incomeColor(context) : expenseColor(context),
       ),
     );
   }

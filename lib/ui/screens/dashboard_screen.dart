@@ -127,19 +127,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: SoftCard(
-              gradient: kMintGradient,
+              gradient: kTintGradient,
               border: false,
               radius: 24,
               padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
               child: Row(
                 children: [
-                  _Metric(label: 'Cuentas C\$', value: formatMoney(state.totalAccounts(Currency.nio), Currency.nio)),
+                  _Metric(label: 'Cuentas C\$', cents: state.totalAccounts(Currency.nio), currency: Currency.nio),
                   const _MetricDivider(),
-                  _Metric(label: 'Cuentas US\$', value: formatMoney(state.totalAccounts(Currency.usd), Currency.usd)),
+                  _Metric(label: 'Cuentas US\$', cents: state.totalAccounts(Currency.usd), currency: Currency.usd),
                   const _MetricDivider(),
                   _Metric(
                     label: 'Deuda tarjetas',
-                    value: formatMoney(state.totalCardsDebtNio, Currency.nio),
+                    cents: state.totalCardsDebtNio,
+                    currency: Currency.nio,
                     color: state.totalCardsDebtNio > 0 ? AppColors.danger : null,
                   ),
                 ],
@@ -343,9 +344,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 }
 
 class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value, this.color});
+  const _Metric({required this.label, required this.cents, required this.currency, this.color});
   final String label;
-  final String value;
+  final int cents;
+  final Currency currency;
   final Color? color;
 
   @override
@@ -362,9 +364,20 @@ class _Metric extends StatelessWidget {
             const SizedBox(height: 4),
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: color ?? AppColors.text),
+              // Al registrar algo, el saldo corre hasta el nuevo valor.
+              child: TweenAnimationBuilder<int>(
+                tween: IntTween(begin: cents, end: cents),
+                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 600),
+                curve: Curves.easeOutCubic,
+                builder: (_, v, _) => Text(
+                  formatMoney(v, currency),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: color ?? AppColors.text,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ),
             ),
           ],

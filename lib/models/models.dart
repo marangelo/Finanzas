@@ -9,7 +9,7 @@ class Account {
     required this.currency,
     required this.balance,
     this.bank = '',
-    this.color = 0xFF00897B,
+    this.color = 0xFF1E88E5,
   });
 
   final int? id;
@@ -52,7 +52,7 @@ class CreditCard {
     required this.rate,
     this.balanceNio = 0,
     this.balanceUsd = 0,
-    this.color = 0xFF3949AB,
+    this.color = 0xFF1F2933,
   });
 
   final int? id;

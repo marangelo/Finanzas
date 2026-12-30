@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme.dart';
 import 'accounts_screen.dart';
@@ -20,7 +21,11 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  void _go(int i) => setState(() => _index = i);
+  void _go(int i) {
+    if (i == _index) return;
+    HapticFeedback.selectionClick();
+    setState(() => _index = i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +43,10 @@ class _HomeShellState extends State<HomeShell> {
       },
       child: Scaffold(
         extendBody: true,
-        body: body,
+        body: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+          child: KeyedSubtree(key: ValueKey(_index), child: body),
+        ),
         bottomNavigationBar: _FloatingNavBar(index: _index, onSelect: _go, onAdd: () => showNewMovementSheet(context)),
       ),
     );
@@ -85,13 +93,13 @@ class _FloatingNavBar extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.35),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
                             ),
                           ],
                         ),
-                        child: const Icon(Icons.add_rounded, color: Colors.white, size: 32),
+                        child: Icon(Icons.add_rounded, color: AppColors.onPrimary, size: 32),
                       ),
                     ),
                   ),
@@ -116,7 +124,17 @@ class _FloatingNavBar extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(selected ? selectedIcon : icon, color: color, size: 26),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              width: selected ? 52 : 32,
+              height: 30,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.tint : AppColors.tint.withValues(alpha: 0),
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Icon(selected ? selectedIcon : icon, color: color, size: 24),
+            ),
             const SizedBox(height: 4),
             Text(
               label,

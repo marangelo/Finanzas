@@ -185,7 +185,7 @@ class OptionTiles<T> extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: selected ? AppColors.mint.withValues(alpha: 0.55) : AppColors.surface,
+        color: selected ? AppColors.tint.withValues(alpha: 0.55) : AppColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
       ),
@@ -207,7 +207,7 @@ class OptionTiles<T> extends StatelessWidget {
                       color: selected ? AppColors.primary : AppColors.background,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(item.icon, size: 22, color: selected ? Colors.white : AppColors.text),
+                    child: Icon(item.icon, size: 22, color: selected ? AppColors.onPrimary : AppColors.text),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -266,7 +266,7 @@ class QuickAction extends StatelessWidget {
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: AppColors.mint, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: AppColors.tint, borderRadius: BorderRadius.circular(14)),
             child: Icon(icon, color: AppColors.primary),
           ),
           const SizedBox(height: 8),
@@ -339,9 +339,9 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// Fondo menta con degradado para tarjetas destacadas (hero).
-LinearGradient get kMintGradient => LinearGradient(
-  colors: AppColors.dark ? const [Color(0xFF1A4433), Color(0xFF132A21)] : const [Color(0xFFD7F0E3), Color(0xFFEFF8F3)],
+/// Fondo neutro con degradado para tarjetas destacadas (hero).
+LinearGradient get kTintGradient => LinearGradient(
+  colors: AppColors.dark ? const [Color(0xFF2B2B30), Color(0xFF1C1C20)] : const [Color(0xFFE6E6EA), Color(0xFFF1F1F3)],
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
